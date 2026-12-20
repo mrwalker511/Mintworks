@@ -25,10 +25,14 @@ Fetch = Callable[[str], list[dict[str, Any]]]
 
 
 def pushed_commits(before: str, after: str) -> list[str]:
-    """Commits the push added to main. A new branch or forced push checks only the head."""
+    """Commits the push added to main's own history. A new branch or forced push checks the head.
+
+    First-parent only: a merged PR brings its branch commits in as second parents. Those are
+    covered by the merge commit, so they must not be checked (and flagged) one by one.
+    """
     if before == ZERO_SHA:
         return [after]
-    argv = ["git", "rev-list", f"{before}..{after}"]
+    argv = ["git", "rev-list", "--first-parent", f"{before}..{after}"]
     out = subprocess.run(argv, capture_output=True, text=True, check=True)  # noqa: S603  # nosec B603
     return out.stdout.split()
 

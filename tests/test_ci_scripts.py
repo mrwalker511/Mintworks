@@ -88,6 +88,25 @@ def test_pushed_commits_lists_only_new_commits(
     assert prov.pushed_commits(prov.ZERO_SHA, shas[2]) == [shas[2]]
 
 
+def test_pushed_commits_ignores_commits_brought_in_by_a_merge(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Regression: a merged PR's branch commits must not be flagged one by one."""
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, "config", "user.email", "t@example.com")
+    _git(tmp_path, "config", "user.name", "t")
+    _git(tmp_path, "commit", "-q", "--allow-empty", "-m", "base")
+    base = _git(tmp_path, "rev-parse", "HEAD")
+    _git(tmp_path, "checkout", "-q", "-b", "feature")
+    _git(tmp_path, "commit", "-q", "--allow-empty", "-m", "f1")
+    _git(tmp_path, "commit", "-q", "--allow-empty", "-m", "f2")
+    _git(tmp_path, "checkout", "-q", "main")
+    _git(tmp_path, "merge", "-q", "--no-ff", "-m", "Merge pull request #1", "feature")
+    merge = _git(tmp_path, "rev-parse", "HEAD")
+    monkeypatch.chdir(tmp_path)
+    assert prov.pushed_commits(base, merge) == [merge]
+
+
 class _Response(io.BytesIO):
     def __enter__(self) -> _Response:
         return self
