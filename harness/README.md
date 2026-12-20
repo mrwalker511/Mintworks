@@ -113,6 +113,6 @@ Main is protected by convention, because GitHub branch protection is not availab
   rejects any push whose remote branch is `main`. `git push --no-verify` skips it, so this is a
   guard against mistakes, not a lock.
 - **CI job.** `.github/workflows/main-provenance.yml` runs on every push to `main`. For each new
-  commit it asks GitHub which pull requests the commit belongs to and fails the job unless a
+  commit on main's first-parent history (a merge commit covers the branch commits it brings in) it asks GitHub which pull requests the commit belongs to and fails the job unless a
   merged PR produced that exact commit. Merge commits and squash merges pass; **rebase merges are
   flagged**, so do not use them. The job reports after the fact; it cannot undo a push.
