@@ -1,0 +1,15 @@
+# Known, accepted conformance results, one check each. See harness/README.md.
+# The tool says a baselined check that starts passing is a stale entry and fails the run,
+# so delete an entry when a newer SDK or tool version fixes it.
+server:
+  # Need the reference server's diagnostic tool 'test_missing_capability'. No ordinary server
+  # has it, so the tool reports these as not testable.
+  - server-stateless:sep-2575-server-rejects-undeclared-capability
+  - server-stateless:sep-2575-missing-capability-http-400
+  # SHOULD-level warnings that the tool counts as failures once a per-check baseline is in use.
+  # serverInfo IS present in the discover result _meta (mcp 2.4.0), yet the tool 0.2.0 reports
+  # it missing: a disagreement between the two official artifacts, not a server bug we can fix.
+  - server-stateless:sep-2575-server-identifies-in-result-meta
+  # The SDK advertises listChanged but sends nothing on listen streams for a static tool set.
+  - server-stateless:sep-2575-server-sends-prompts-list-changed-on-subscription
+  - server-stateless:sep-2575-server-sends-tools-list-changed-on-subscription

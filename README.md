@@ -24,7 +24,7 @@ pre-commit install
 make check
 ```
 
-`make check` runs every automatable check locally. Some checks are stubs until their code exists; the Makefile prints which.
+`make check` runs every automatable check locally with no stubs. Needs Python 3.12, Node 22 and gitleaks; see [harness/README.md](harness/README.md).
 
 ## License
 
