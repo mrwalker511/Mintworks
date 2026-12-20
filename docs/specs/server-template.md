@@ -78,7 +78,7 @@ Before any tool code is written for the thin slice, confirm that each client Mat
 
 | Client | Version | Transport | Connects | Lists tools | Calls tool | Date |
 | --- | --- | --- | --- | --- | --- | --- |
-| (Matt to list) | | | | | | |
+| FastMCP client (Python) | record on Dec 24 | stdio, HTTP | | | | |
 
 ## Acceptance
 
