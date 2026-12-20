@@ -1,0 +1,35 @@
+[project]
+name = "mintworks"
+version = "0.0.0"
+description = "A factory that turns an approved spec into a tested MCP server or Agent Skill."
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "harness"]
+
+[tool.coverage.run]
+source = ["src", "harness"]
+
+[tool.coverage.report]
+fail_under = 80
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "harness", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["tests"]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]
