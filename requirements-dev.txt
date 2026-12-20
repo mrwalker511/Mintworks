@@ -6,3 +6,5 @@ mypy==2.3.1
 bandit==1.9.4
 pip-audit==2.10.1
 pre-commit==4.7.0
+# Official MCP Python SDK. Used only by the throwaway fixture server in tests/.
+mcp==2.4.0

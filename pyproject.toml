@@ -7,10 +7,10 @@ license = { text = "Apache-2.0" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "harness"]
+pythonpath = [".", "src"]
 
 [tool.coverage.run]
-source = ["src", "harness"]
+source = ["src", "harness", "ci"]
 
 [tool.coverage.report]
 fail_under = 80
@@ -18,18 +18,40 @@ fail_under = 80
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["src", "harness", "tests"]
+src = ["src", ".", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "SIM"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S101"]
+"tests/*" = ["S101", "S603", "S607"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["tests"]
+files = ["tests", "harness", "ci"]
 
 [tool.bandit]
 exclude_dirs = ["tests", ".venv"]
+
+# Single source of truth for the harness. Every threshold lives here or in
+# [tool.coverage.report] above (the one coverage number).
+[tool.mintworks]
+spec_version = "2026-07-28"
+# Every tool a server exposes must set each of these hints explicitly.
+# Duet's policy in docs/research/template-requirements.md may refine this list.
+required_annotation_hints = ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"]
+# Official conformance tool, pinned. Requires Node, see harness/README.md.
+conformance_package = "@modelcontextprotocol/conformance@0.2.0"
+node_min_major = 22
+# Official scenarios that apply to any server. Scenarios that need the reference
+# server's fixed tool names (tools-call-*, json-schema-2020-12, ...) are excluded.
+conformance_scenarios = [
+  "server-stateless",
+  "tools-list",
+  "dns-rebinding-protection",
+  "caching",
+  "http-header-validation",
+  "sep-2164-resource-not-found",
+]
+conformance_baseline = "harness/conformance-baseline.yml"

@@ -1,36 +1,31 @@
-.PHONY: check test lint types bandit audit secrets
+.PHONY: check node test lint types bandit audit secrets
 
-# Stubs (print STUB, always pass until their input exists):
-#   - coverage gate: stub while src/ and harness/ hold no .py files
-#   - bandit: stub while src/ and harness/ hold no .py files
-#   - pip-audit: stub while no requirements.txt exists (runtime deps do not exist yet)
-CODE_PY := $(shell find src harness -name '*.py' 2>/dev/null)
+# Every check below is real. Nothing is stubbed. Checks that cannot run in `make check` are
+# listed in harness/README.md under "Not automatable here".
+# The coverage threshold lives only in pyproject.toml ([tool.coverage.report] fail_under).
+CODE_DIRS := harness ci $(if $(shell find src -name '*.py' 2>/dev/null),src)
 
-check: test lint types bandit audit secrets
+check: node test lint types bandit audit secrets
 	@echo "make check passed"
 
+node:
+	python -m harness node
+
 test:
-ifeq ($(strip $(CODE_PY)),)
-	@echo "STUB: coverage gate skipped, no code in src/ or harness/ yet"
-	pytest -q
-else
 	pytest -q --cov --cov-report=term-missing
-endif
 
 lint:
 	ruff check .
 
 types:
-	mypy tests $(if $(strip $(CODE_PY)),src harness)
+	mypy tests $(CODE_DIRS)
 
 bandit:
-	@if [ -n "$(strip $(CODE_PY))" ]; then bandit -q -c pyproject.toml -r src harness; \
-	else echo "STUB: bandit skipped, no code in src/ or harness/ yet"; fi
+	bandit -q -c pyproject.toml -r $(CODE_DIRS)
 
 audit:
-	@if [ -f requirements.txt ]; then pip-audit -r requirements.txt; \
-	else echo "STUB: pip-audit skipped, no requirements.txt yet"; fi
+	pip-audit -r requirements-dev.txt
 
 secrets:
-	@if command -v gitleaks >/dev/null; then gitleaks detect --source . --no-banner; \
-	else echo "WARNING: gitleaks not installed, secrets check NOT run (CI runs it)"; fi
+	@command -v gitleaks >/dev/null || { echo "gitleaks is not installed. See harness/README.md"; exit 1; }
+	gitleaks detect --source . --no-banner
