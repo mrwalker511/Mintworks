@@ -13,7 +13,7 @@ Requirement numbers refer to [template-requirements.md](../research/template-req
 ```
 <server-name>/
   pyproject.toml        # metadata, entry point, tool config
-  uv.lock or requirements.lock   # lockfile (Gate 1, S1)
+  <lockfile>            # tool to be recorded in DECISIONS.md (Gate 1, S1)
   config.example.toml   # operator root, write allow-list (empty)
   src/<package>/
     server.py           # wiring only: registry, transports
