@@ -26,7 +26,7 @@ All three are class `read` in the PR tool-permission checklist, the N3 "read" ro
 
 ## Safety choices worth a look
 
-- **Root from the operator only (S17, T3).** No input names a repository or base folder. `path` inputs are relative and confined to the root after symlinks are resolved.
+- **Root from the operator only (S17, test T3).** No input names a repository or base folder. `path` inputs are relative and confined to the root after symlinks are resolved.
 - **Flag injection (S16).** Every string that reaches git is refused if it starts with `-`, in the schema (`pattern: "^[^-]"`) and again in code, and refs go after `--end-of-options`.
 - **Reads that really do not write (N4 test 3).** `git status` and some diff commands can rewrite `.git/index` as a cache refresh, which the harness read-only check would see as a write. The tools run git with `GIT_OPTIONAL_LOCKS=0`, and `diff_stats` compares commits only, never the working tree.
 - **No program runs from repository config.** git runs without a shell and with no pager, external diff, textconv or fsmonitor, because a repository's own config can name a program for each of those.
@@ -40,7 +40,7 @@ From the [server template spec](../server-template.md), against a fixture reposi
 
 - Every tool through an in-memory MCP client (S22), with the `tools/list` snapshot (S12).
 - N4 tests 1, 2, 3, 5, 6, 7 and 8. Test 4 (destructive is honest) has no tool to run against, since there are no write tools.
-- T1 (an argument like `--output=/tmp/x` is refused and creates no file), T2 (`../../etc/passwd` and a symlink out of the root are refused), T4 (an out-of-range `limit` gives `isError: true`), S5 (a remote URL with `user:pass@` never shows in output).
+- Tests from [mcp-antipatterns.md](../../research/mcp-antipatterns.md): test T1 (an argument like `--output=/tmp/x` is refused and creates no file), test T2 (`../../etc/passwd` and a symlink out of the root are refused), test T4 (an out-of-range `limit` gives `isError: true`), test S5 (a remote URL with `user:pass@` never shows in output).
 - The harness checks in [harness/README.md](../../../harness/README.md): protocol, annotations, read-only with the fixture as the watched folder, and the official scenarios. The probes file needs one valid call per tool.
 
 ## Decisions this proposal asks for

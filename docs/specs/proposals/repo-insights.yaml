@@ -17,7 +17,7 @@ spec_version: "2026-07-28"      # S2, Gate 1: the only value allowed in v0.1
 pairs_with: repo-insights-guide # K6
 
 config:
-  # S17, T3: the repository root is set by the operator at launch and never by a tool argument.
+  # S17, test T3: the repository root is set by the operator at launch and never by a tool argument.
   root: operator sets at launch
   # S15, Gate 1: ships empty. v0.1 registers read-only tools only.
   write_allow_list: []
