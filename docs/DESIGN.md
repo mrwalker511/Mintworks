@@ -11,7 +11,7 @@ Requirement numbers (S1 to S24, N1 to N4, K1 to K7) refer to [template-requireme
 - One spec, one output. A YAML spec (server or skill) goes through seven stages: spec, validate, generate, build, check, review, accept. Each stage reads only the output of the stage before it, so any stage can run again alone.
 - The nine checks are spread over stages 5 to 7. Checks 1, 2, 3, 5 and 6 already run in `make check` and CI for the repo's own code. Check 4 (agent evals) needs a runner, which is harness v1 work.
 - The thin slice is the `repo-insights` server (three read-only git tools) and the `repo-insights-guide` skill. Its spec, skill outline and eval cases are proposed in separate pull requests.
-- Three questions are open and block parts of harness v1. They are listed at the end and are not answered here.
+- The three questions that blocked parts of harness v1 were answered on 2026-12-21. They are listed at the end.
 
 ## Pipeline
 
@@ -72,7 +72,7 @@ The case format is proposed in `evals/cases/README.md` with the thin slice evals
 - Cases live in `evals/cases/<suite>/cases.yaml`, with an optional `fixture.yaml` recipe for the repository each run starts from. Fixed authors and dates make commit ids and counts the same on every run.
 - Each case runs 3 times and passes when 2 runs pass (PLAN.md check 4, K7).
 - A run is scored two ways. **Runner checks** are exact and need no model: which tools were called, with which arguments, and for a skill suite whether the skill loaded. **Judge checks** are yes or no rubric questions; the judge sees the task, the full transcript with tool results, and the answer, so it checks facts against the data. A run passes when both pass.
-- Case files name no model. Which model judges, and which plays the agent, is open question 2.
+- Case files name no model. The judge is one fixed model, pinned in the eval runner's config and separate from the model that built the output; the model playing the agent may vary per run (answered question 2).
 - Skill suites need at least one task that should trigger and one that should not (K7), and one task per paired server tool ([skill-template.md](specs/skill-template.md)).
 
 ## Thin slice
@@ -106,7 +106,7 @@ Dates are from PLAN.md. The work under each date is proposed and needs Matt's ap
 
 - **Harness v1 is the largest piece and has four days.** If it slips, the thin slice has less than four days before Jan 1. The smallest useful cut is the server template and eval runner; the validator and generator could be checked by hand for one spec.
 - **A client fails the Day 1 check.** The spec says stop and bring it to Matt; supporting 2025-11-25 would need a new decision.
-- **Eval noise.** 2 of 3 runs absorbs some, and runner checks (no model) carry the exact facts, but a weak judge can still pass a wrong answer. The judge choice is open question 2.
+- **Eval noise.** 2 of 3 runs absorbs some, and runner checks (no model) carry the exact facts, but a weak judge can still pass a wrong answer. The fixed, pinned judge keeps scores comparable, and changing it needs a re-run (answered question 2).
 - **Conformance baseline drift.** The baseline fails a run when a baselined check starts passing, so it needs a small edit whenever the package or SDK pin moves.
 
 ## Decisions for Gate 2
@@ -119,10 +119,10 @@ Dates are from PLAN.md. The work under each date is proposed and needs Matt's ap
 6. `recent_commits` returns author names without email addresses.
 7. The skill ships with no scripts in v0.1 (K5 then has nothing to test).
 
-## Open questions
+## Answered questions
 
-These are Matt's to answer. Nothing in this document assumes an answer.
+All three were answered on 2026-12-21; [DECISIONS.md](DECISIONS.md) holds the record.
 
-1. **Where do approved YAML specs live?** (factory.md open question 1.) Options in factory.md: the output's own folder, or a top-level `specs/` folder. A top-level `specs/` is outside every lane in PLAN.md, so it would need an owner; the output's own folder is under `src/` or `skills/`. Until this is answered, proposals sit in `docs/specs/proposals/`.
-2. **Is the judge model fixed or picked per run?** (factory.md open question 2.) The eval runner also needs to know which model plays the agent. Case files carry neither, so either answer fits the format.
-3. **Which MCP clients does Matt use?** The Dec 24 check table in server-template.md lists only the FastMCP Python client. Any client Matt uses day to day needs its own row, or the check only proves the library works.
+1. **Where do approved YAML specs live?** In `docs/specs/approved/<name>.yaml`. Proposals stay in `docs/specs/proposals/` until the PR that approves them moves them. Matt left this choice to Duet.
+2. **Is the judge model fixed or picked per run?** Fixed: one judge model, pinned to an exact version in the eval runner's config and separate from the model that built the output. The model playing the agent may vary per run. Changing the judge needs a dated DECISIONS.md entry and one re-run of the eval suites.
+3. **Which MCP clients does Matt use?** The FastMCP Python client only, over stdio and HTTP, as listed in server-template.md.

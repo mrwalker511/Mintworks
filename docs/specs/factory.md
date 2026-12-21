@@ -1,6 +1,6 @@
 # Spec: the Mintworks factory
 
-Status: draft for Gate 1 (Dec 22, 2026). Owner approval required.
+Status: approved at Gate 1 on 2026-12-21 (see [DECISIONS.md](../DECISIONS.md)).
 
 Requirement numbers (S1 to S24, N1 to N4, K1 to K7) refer to [template-requirements.md](../research/template-requirements.md). Gate 1 decisions are in [DECISIONS.md](../DECISIONS.md) and override any requirement text they conflict with.
 
@@ -17,7 +17,7 @@ Mintworks turns an approved spec into a tested MCP server (Python) or Agent Skil
 
 | Stage | What happens | Who | Output |
 | --- | --- | --- | --- |
-| 1. Spec | A YAML spec is written (format below) and approved | Duet drafts, Matt approves | a YAML spec file (location: open question 1) |
+| 1. Spec | A YAML spec is written (format below) and approved | Duet drafts, Matt approves | a YAML spec file in `docs/specs/approved/` |
 | 2. Validate | The spec is checked against its schema; an invalid spec stops the run | harness | pass or a list of errors |
 | 3. Generate | The matching template in `templates/` is copied and filled from the spec | harness | a new folder with stubs, tests and README |
 | 4. Build | Tool or script bodies are written against the generated tests | Claude Code (Duet for skill content) | code on a branch |
@@ -85,7 +85,9 @@ Rules the validator enforces:
 - The thin slice passes all nine checks and is tagged v0.1.0 (Jan 1, 2027).
 - A guide explains how to run the pipeline without Duet (Jan 4, 2027).
 
-## Open questions
+## Answered questions
 
-1. Where do approved YAML specs live: in the output's own folder, or in a top-level `specs/` folder?
-2. Is the eval judge model chosen per run, or fixed in config?
+Both were answered on 2026-12-21; [DECISIONS.md](../DECISIONS.md) holds the record.
+
+1. Approved YAML specs live in `docs/specs/approved/<name>.yaml`. Proposals stay in `docs/specs/proposals/` until the PR that approves them moves them.
+2. The eval judge is one fixed model, pinned to an exact version in the eval runner's config and separate from the model that built the output. The model doing the task may vary per run.
