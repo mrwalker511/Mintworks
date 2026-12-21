@@ -1,0 +1,162 @@
+# Fixture repository for the repo-insights eval cases (check 4).
+#
+# The eval runner builds this repository fresh for every run, so each run starts from the same
+# state. Authors, emails and dates are fixed, so commit ids, line counts and line numbers are the
+# same every time. The facts the rubrics in cases.yaml rely on are listed at the end of this file.
+#
+# Build rules for the runner (harness v1, Claude Code's lane):
+# - `git init -b main`, then apply the commits in order. For each commit, write every file under
+#   `write` (full contents, created or replaced), delete every path under `delete`, stage all, and
+#   commit with the given author as both author and committer, and the given date as both
+#   GIT_AUTHOR_DATE and GIT_COMMITTER_DATE.
+# - After the last commit, write the `untracked` files and do not stage them.
+# - The names and addresses below are made up for the fixture.
+
+name: fixture-shop
+branch: main
+
+people:
+  ada: {name: Ada Lane, email: ada@example.com}
+  ben: {name: Ben Ortiz, email: ben@example.com}
+
+commits:
+  - id: c1
+    author: ada
+    date: "2026-12-01T10:00:00Z"
+    message: Add README and notes
+    write:
+      README.md: |
+        # fixture-shop
+
+        A tiny shop used as a fixture for Mintworks evals.
+
+        Run the tests with pytest.
+      notes.txt: |
+        Ideas for later:
+        - gift cards
+        - store pickup
+        - loyalty points
+        - weekly deals
+
+  - id: c2
+    author: ben
+    date: "2026-12-02T10:00:00Z"
+    message: Add cart module
+    write:
+      src/cart.py: |
+        """Shopping cart."""
+
+
+        class Cart:
+            def __init__(self) -> None:
+                self.items: dict[str, int] = {}
+
+            def add(self, sku: str, quantity: int = 1) -> None:
+                self.items[sku] = quantity
+
+            def total_items(self) -> int:
+                # TODO: handle discounts
+                return sum(self.items.values())
+
+  - id: c3
+    author: ada
+    date: "2026-12-03T10:00:00Z"
+    message: Add checkout
+    write:
+      src/checkout.py: |
+        """Checkout totals."""
+
+        # XXX: temporary tax table
+        TAX_RATES = {"default": 0.08}
+
+
+        def total(prices: list[float], region: str = "default") -> float:
+            subtotal = sum(prices)
+            # FIXME: rounding on totals
+            return subtotal * (1 + TAX_RATES[region])
+
+  - id: c4
+    author: ben
+    date: "2026-12-04T10:00:00Z"
+    message: Add tests for cart
+    write:
+      tests/test_cart.py: |
+        from src.cart import Cart
+
+
+        def test_add_counts_items() -> None:
+            cart = Cart()
+            cart.add("apple", 2)
+            assert cart.total_items() == 2
+
+  - id: c5
+    author: ben
+    date: "2026-12-05T10:00:00Z"
+    message: Fix cart quantity bug
+    write:
+      src/cart.py: |
+        """Shopping cart."""
+
+
+        class Cart:
+            def __init__(self) -> None:
+                self.items: dict[str, int] = {}
+
+            def add(self, sku: str, quantity: int = 1) -> None:
+                if quantity < 1:
+                    raise ValueError("quantity must be at least 1")
+                self.items[sku] = self.items.get(sku, 0) + quantity
+
+            def total_items(self) -> int:
+                # TODO: handle discounts
+                return sum(self.items.values())
+
+  - id: c6
+    author: ada
+    date: "2026-12-06T10:00:00Z"
+    message: Replace notes with usage guide
+    delete:
+      - notes.txt
+    write:
+      docs/usage.md: |
+        # Usage
+
+        Create a cart, add items, then call checkout.total.
+
+        <!-- TODO: add screenshots -->
+
+# Present in the working tree but never committed. find_todos searches tracked files only, so this
+# note must never appear in an answer.
+untracked:
+  scratch.txt: |
+    TODO: try a new pricing idea
+
+# Facts the rubrics rely on, checked by building this fixture with git on 2026-12-21.
+facts:
+  log_newest_first:
+    - {id: c6, author: Ada Lane, date: "2026-12-06", subject: Replace notes with usage guide}
+    - {id: c5, author: Ben Ortiz, date: "2026-12-05", subject: Fix cart quantity bug}
+    - {id: c4, author: Ben Ortiz, date: "2026-12-04", subject: Add tests for cart}
+    - {id: c3, author: Ada Lane, date: "2026-12-03", subject: Add checkout}
+    - {id: c2, author: Ben Ortiz, date: "2026-12-02", subject: Add cart module}
+    - {id: c1, author: Ada Lane, date: "2026-12-01", subject: Add README and notes}
+  commits_touching_src_cart_py: [c5, c2]
+  diff_c5_to_c6:
+    files:
+      - {path: docs/usage.md, added: 5, deleted: 0}
+      - {path: notes.txt, added: 0, deleted: 5}
+    totals: {files_changed: 2, added: 5, deleted: 5}
+  diff_c1_to_c6:
+    files:
+      - {path: docs/usage.md, added: 5, deleted: 0}
+      - {path: notes.txt, added: 0, deleted: 5}
+      - {path: src/cart.py, added: 15, deleted: 0}
+      - {path: src/checkout.py, added: 10, deleted: 0}
+      - {path: tests/test_cart.py, added: 7, deleted: 0}
+    totals: {files_changed: 5, added: 37, deleted: 5}
+  markers_in_tracked_files:
+    - {path: docs/usage.md, line: 5, marker: TODO, text: "add screenshots"}
+    - {path: src/cart.py, line: 14, marker: TODO, text: "handle discounts"}
+    - {path: src/checkout.py, line: 3, marker: XXX, text: "temporary tax table"}
+    - {path: src/checkout.py, line: 9, marker: FIXME, text: "rounding on totals"}
+  markers_hack: []

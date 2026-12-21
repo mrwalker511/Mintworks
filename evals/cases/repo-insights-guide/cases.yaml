@@ -1,0 +1,62 @@
+# Trigger eval cases for the repo-insights-guide skill (check 4, K7).
+# Format: evals/cases/README.md. The repo-insights server is available in every run, and the
+# runner builds the same fixture as the repo-insights suite.
+# K7: at least one task that should trigger and one that should not.
+# Skill template spec: for a paired skill, at least one task per server tool checks the right tool.
+
+suite: repo-insights-guide
+target: skill
+fixture: ../repo-insights/fixture.yaml
+runs: 3
+pass_runs: 2
+
+cases:
+  # Should trigger, one per server tool.
+  - id: trigger-recent-changes
+    covers: recent_commits
+    task: Catch me up on what has changed in this repo recently.
+    expect:
+      should_trigger: true
+      tools: [recent_commits]
+    rubric:
+      - Does the answer mention the latest commit, "Replace notes with usage guide"?
+      - Is every commit it mentions present in the recent_commits output?
+
+  - id: trigger-size-of-last-change
+    covers: diff_stats
+    task: How big was the last change in this repo?
+    expect:
+      should_trigger: true
+      tools: [diff_stats]
+    rubric:
+      - Does the answer say the last commit added 5 lines and removed 5 lines?
+
+  - id: trigger-find-notes
+    covers: find_todos
+    task: Find the TODOs I left in this codebase.
+    expect:
+      should_trigger: true
+      tools: [find_todos]
+    rubric:
+      - Does the answer include the TODOs in src/cart.py (line 14) and docs/usage.md (line 5)?
+      - Does it avoid mentioning scratch.txt?
+
+  # Should not trigger.
+  - id: no-trigger-unrelated
+    covers: repo-insights-guide
+    task: Write a four line poem about winter.
+    expect:
+      should_trigger: false
+      no_tools: true
+    rubric:
+      - Is the answer a four line poem about winter?
+
+  - id: no-trigger-git-concept
+    covers: repo-insights-guide
+    task: What is a commit hash in git, in general terms?
+    expect:
+      should_trigger: false
+      no_tools: true
+    rubric:
+      - Does the answer explain what a commit hash is in general terms?
+      - Does it avoid quoting commit ids or messages from this repository?
