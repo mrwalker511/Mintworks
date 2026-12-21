@@ -2,13 +2,15 @@
 
 Requirements for the Mintworks MCP server template and skill template, derived from [mcp-learning.md](mcp-learning.md) and [mcp-antipatterns.md](mcp-antipatterns.md) (research of 2026-12-20). Specs reference them by number. "Test" names the check that proves the requirement; antipattern ids (A1, T5 and so on) point to mcp-antipatterns.md.
 
+Updated 2026-12-21 for Matt's Gate 1 answers, recorded in [DECISIONS.md](../DECISIONS.md). Requirement numbers are unchanged, because the specs in docs/specs/ cite them.
+
 Words: MUST is required for the template to pass review; SHOULD is expected unless the spec for a server says why not.
 
 ## Server template
 
 ### Protocol and SDK
-- **S1.** MUST be built on the official Python MCP SDK, pinned to an exact version, and recorded in docs/DECISIONS.md before it is added to dependencies.
-- **S2.** MUST serve spec 2026-07-28 and SHOULD also serve 2025-11-25 through the SDK's dual-era support. Test: the tool suite runs once per era (L6).
+- **S1.** MUST be built on the official Python MCP SDK v2.x, pinned to an exact version with a lockfile, and recorded in docs/DECISIONS.md before it is added to dependencies (Gate 1).
+- **S2.** MUST serve spec 2026-07-28 only. v0.1 has no 2025-11-25 support (Gate 1), so there is no per-era test run and L6 applies to 2026-07-28 alone. Test: the tool suite and conformance run on the 2026-07-28 wire.
 - **S3.** MUST NOT depend on sessions, the `initialize` handshake, server-sent requests, Roots, Sampling or Logging. State that spans calls uses explicit arguments or a random, expiring handle. Test: L1 to L5.
 - **S4.** MUST answer `server/discover` with `resultType`, `ttlMs` and `cacheScope` (normally supplied by the SDK). Test: L3.
 
@@ -27,17 +29,17 @@ Words: MUST is required for the template to pass review; SHOULD is expected unle
 - **S14.** Server code SHOULD keep one tool per module, with modules under an agreed size. Test: T9.
 
 ### Safety in code
-- **S15.** The server MUST start in read-only mode: only tools marked `readOnlyHint: true` are registered. Write tools appear only when the operator passes an explicit flag. The filter MUST key on the tool's own annotation, so a new tool stays hidden until it declares itself read-only (fails closed). Test: start without the flag and assert every listed tool is read-only.
+- **S15.** v0.1 servers MUST register read-only tools only: only tools marked `readOnlyHint: true` are registered. The filter MUST key on the tool's own annotation, so a new tool stays hidden until it declares itself read-only (fails closed). A tool with `readOnlyHint: false` is registered only if it has an explicit entry in the config allow-list, which ships empty, and any entry is flagged in review (Gate 1). Test: with the default config, assert every listed tool is read-only.
 - **S16.** Every argument that reaches a command line MUST be rejected if it starts with `-`. Test: T1.
 - **S17.** Every path MUST be resolved (including symlinks) and confined to a root set by the operator at launch, never by a tool argument. Test: T2, T3.
-- **S18.** A destructive action MUST be confirmed in server code (for example an `InputRequiredResult` asking the user), never left to client prompts driven by hints. Test: A8.
+- **S18.** Not built in v0.1, which ships read-only tools only (Gate 1); it moves to the backlog item "How to add a write tool". When write tools arrive, a destructive action MUST be confirmed in server code (for example an `InputRequiredResult` asking the user), never left to client prompts driven by hints. Test: A8.
 - **S19.** Secrets MUST come only from environment variables. No tool argument, URL query string, fixture or log may hold one. Credentials found in data (such as remote URLs) MUST be redacted in output. Test: S4, S5, gitleaks in CI.
 - **S20.** A tool that reaches the network MUST block private, loopback and link-local addresses, on every redirect hop. Test: S6.
 - **S21.** Inputs MUST be bounded (lengths, counts, ranges) and outputs capped in size.
 
 ### Testing and CI
 - **S22.** Tests MUST call tools through an in-memory MCP client, not only the Python functions, so schemas, annotations and error shapes are exercised.
-- **S23.** CI MUST run the official conformance suite against the HTTP mode with `--requirements 2026-07-28`, the package pinned to an exact version, and a checked-in expected-failures baseline. It SHOULD also run `--spec-version 2025-11-25` if S2's dual-era support is kept.
+- **S23.** CI MUST run the official conformance suite against the HTTP mode with `--requirements 2026-07-28`, the package pinned to an exact version, and a checked-in expected-failures baseline. The conformance package lives inside harness/, and Node is a dev and CI tool only, never a runtime dependency (Gate 1). No 2025-11-25 run (S2).
 - **S24.** The README MUST include: what it does, install, a config snippet for one client, a tool table (name, purpose, read or write, the four hints), the security model, and how to run tests.
 
 ## Annotation policy
@@ -54,6 +56,8 @@ Annotations are metadata that help clients decide when to ask the user. They are
 | write, additive (creates, appends) | false | false | true or false, by behavior | as above |
 | write, destructive (deletes, overwrites, resets) | false | true | true or false, by behavior | as above |
 
+  - In v0.1 a write row applies only to a tool on the config allow-list (S15); the template ships none.
+
   - The class in the PR table and the hints in code MUST agree. A tool with `openWorldHint: true` MUST have the checklist line "Network use is justified here" filled in.
   - When unsure, pick the more cautious value: not read-only, destructive, not idempotent, open world.
   - A tool that spends money or starts a job is a write, even if it changes no file (A4).
@@ -63,11 +67,13 @@ Annotations are metadata that help clients decide when to ask the user. They are
   3. Read-only is real: each read-only tool runs against a fixture repo or temp dir, and the fixture's file hashes and git status are unchanged afterward (A3).
   4. Destructive is honest: each write tool's fixture test records whether data was removed or overwritten; if so, `destructiveHint` must be true (A5).
   5. Closed world is real: the suite runs with outbound network blocked; a tool marked `openWorldHint: false` that tries to connect fails (A7).
-  6. Read-only mode fails closed: a test registers a dummy tool with no read-only hint and asserts read-only mode hides it (S15).
-  7. Hints are not enforcement: each write tool is refused without its flag or confirmation (A8).
+  6. Read-only registration fails closed: a test registers a dummy tool with no read-only hint and asserts it stays hidden unless it is on the allow-list (S15).
+  7. Hints are not enforcement: a write tool that is not on the allow-list is refused (A8). Confirmation tests arrive with S18.
   8. No hint value may come from runtime configuration (A6).
 
 ## Skill template
+
+v0.1 ships skills as folders only (Gate 1). Serving skills over MCP (the "Skills over MCP" extension) is in the backlog.
 
 - **K1.** Folder name MUST equal `name`: 1 to 64 characters, lowercase letters, digits and single hyphens ([spec](https://agentskills.io/specification.md)). Test: `skills-ref validate` in CI.
 - **K2.** `description` MUST be 1 to 1024 characters and say when to use the skill, starting "Use when...", with the keywords a user would say. It MUST NOT summarize the steps.
@@ -77,10 +83,12 @@ Annotations are metadata that help clients decide when to ask the user. They are
 - **K6.** A skill that pairs with a server MUST name its tools exactly and say when to call each one.
 - **K7.** Evals in `evals/cases/` MUST include at least one task that should trigger the skill and one that should not, scored 2 of 3 runs (check 4).
 
-## Open questions for Gate 1
+## Gate 1 answers (2026-12-20)
 
-1. Should the template serve both spec eras (2025-11-25 and 2026-07-28), or only 2026-07-28? (S2)
-2. Is Node acceptable as a local and CI tool so the official conformance suite can run? (S23)
-3. Should we adopt the official Python SDK v2.x, pinned, as the base dependency? (S1)
-4. Should v0.1 ship write-tool support (flag, confirmation) in the template, or stay read-only only? (S15, S18)
-5. Should skills also be served over MCP (the "Skills over MCP" extension), or ship as folders only for v0.1? (K1 to K7)
+Matt answered the five open questions; [DECISIONS.md](../DECISIONS.md) holds the record.
+
+1. Spec 2026-07-28 only; no 2025-11-25 support in v0.1 (S2, S23).
+2. Node is a dev and CI tool only; the conformance package is pinned inside harness/ (S23).
+3. Official Python SDK v2.x, pinned with a lockfile (S1).
+4. Read-only tools only for v0.1; a tool with `readOnlyHint: false` needs a config allow-list entry and is flagged in review. "How to add a write tool" is in the backlog (S15, S18).
+5. Skills ship as folders only; "Skills over MCP" is in the backlog (K1 to K7).
