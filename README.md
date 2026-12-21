@@ -16,6 +16,12 @@ Status: day 1 bootstrap. Target is v0.1.0 on Jan 4, 2027. See [docs/PLAN.md](doc
 | `evals/cases/` | Agent eval cases | Duet |
 | `docs/` | Plan, decisions, roadmap, guides | Duet |
 
+## Documentation
+
+- [docs/GUIDE.md](docs/GUIDE.md): how to work with and use Mintworks, with what works today marked apart from what is planned.
+- [docs/REFERENCE.md](docs/REFERENCE.md): commands, settings, spec and eval formats, CI.
+- [harness/README.md](harness/README.md): the check harness in depth.
+
 ## Develop
 
 ```
