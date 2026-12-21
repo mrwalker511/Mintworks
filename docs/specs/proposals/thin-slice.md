@@ -49,4 +49,4 @@ From the [server template spec](../server-template.md), against a fixture reposi
 2. **Explicit annotations in the spec format.** factory.md has each tool set `class` and `open_world` and derive the other hints from N3. This proposal also writes all four hints out (N1), and the validator would fail a spec where they disagree with `class`. The alternative is to keep the format as it is and have the generator fill hints from `class`.
 3. **No author emails** in `recent_commits` output.
 4. **No scripts in the skill for v0.1.** The skill template's acceptance mentions script tests (K5); with no scripts that part is empty, not failed.
-5. **Where these files go once approved.** They sit in `docs/specs/proposals/` until open question 1 in factory.md (where approved specs live) is answered. A top-level `specs/` folder is outside every lane in PLAN.md, so it would need an owner.
+5. **Where these files go once approved.** Answered on 2026-12-21: the PR that approves them moves them to `docs/specs/approved/` ([DECISIONS.md](../../DECISIONS.md)).

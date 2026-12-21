@@ -1,6 +1,6 @@
 # Spec: MCP server template
 
-Status: draft for Gate 1 (Dec 22, 2026). Owner approval required.
+Status: approved at Gate 1 on 2026-12-21 (see [DECISIONS.md](../DECISIONS.md)).
 
 Requirement numbers refer to [template-requirements.md](../research/template-requirements.md). Gate 1 decisions in [DECISIONS.md](../DECISIONS.md) override requirement text where they differ; each override is marked **Gate 1** below.
 

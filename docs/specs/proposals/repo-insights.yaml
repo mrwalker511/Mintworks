@@ -5,7 +5,7 @@
 # (decision asked for in docs/specs/proposals/thin-slice.md). Requirement numbers (S, N) refer to
 # docs/research/template-requirements.md. Gate 1 decisions in docs/DECISIONS.md override them.
 #
-# Location is provisional: where approved specs live is open question 1 in factory.md.
+# Once approved, this file moves to docs/specs/approved/ (decision of 2026-12-21).
 
 kind: server
 name: repo-insights

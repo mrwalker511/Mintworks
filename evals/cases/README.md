@@ -53,7 +53,7 @@ cases:
 - One fact per question, phrased so yes means pass.
 - Name exact values from the fixture's `facts` block, so the judge never has to work them out.
 - Include one question that catches made-up data, such as a commit or file that is not in the tool output.
-- No judge model, agent model or temperature in case files. Where those are set is open question 2 in [factory.md](../../docs/specs/factory.md).
+- No judge model, agent model or temperature in case files. The judge is one fixed, pinned model set in the eval runner's config ([DECISIONS.md](../../docs/DECISIONS.md), 2026-12-21).
 
 ## fixture.yaml
 

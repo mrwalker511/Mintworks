@@ -3,7 +3,7 @@
 #
 # Format: "Spec format" in docs/specs/factory.md. Requirement numbers (K) refer to
 # docs/research/template-requirements.md. The skill outline is skills/repo-insights-guide/SKILL.md.
-# Location is provisional: where approved specs live is open question 1 in factory.md.
+# Once approved, this file moves to docs/specs/approved/ (decision of 2026-12-21).
 
 kind: skill
 name: repo-insights-guide        # K1: equals the folder name
