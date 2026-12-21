@@ -75,7 +75,7 @@ From [agentskills.io/specification](https://agentskills.io/specification.md): `n
 3. **Saved tool list compared in tests.** Snapshot `tools/list` (names, schemas, hints) and fail on unreviewed change (official git, github-mcp-server).
 4. **Validate every argument before it reaches a command.** Reject values starting with `-`, resolve paths and confine them to an operator-set root, never a client-supplied one (official git, cyanheads git-mcp-server).
 5. **Errors the model can fix return `isError: true` with a clear next step**; protocol errors only for unknown tools and malformed requests ([tools page](https://modelcontextprotocol.io/specification/latest/server/tools)).
-6. **Serve both spec eras through the SDK, with a test per era** (official git and filesystem).
+6. **Serve spec 2026-07-28 only, through the SDK, and test on its wire.** The official git and filesystem servers serve both eras, but Mintworks v0.1 targets 2026-07-28 alone, with no 2025-11-25 support (Gate 1, [DECISIONS.md](../DECISIONS.md)).
 7. **Run official conformance in CI** with `--requirements 2026-07-28`, a pinned version and an expected-failures baseline (Python SDK, MCP Toolbox). This needs an HTTP mode.
 8. **Safe HTTP mode:** bind 127.0.0.1, check Origin, warn loudly when bound wider without auth; stdio stays the default (official servers, Brave).
 9. **Real limits in code, not in hints:** confirmations, SQL statement allowlists, SSRF guards (official filesystem and fetch, postgres-mcp).

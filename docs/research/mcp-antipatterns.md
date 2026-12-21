@@ -49,7 +49,7 @@ The most common mistakes seen in the servers and skills studied for [mcp-learnin
 | L3 | Depending on `initialize` for instructions or capabilities. Legacy (2025 spec) | Pre-2026 servers generally | Send `server/discover` first and assert a valid result with `resultType`, `ttlMs` and `cacheScope`. |
 | L4 | Server-sent requests (elicitation, sampling, roots). Legacy (2025 spec) | Pre-2026 servers | On 2026-07-28, assert any need for user input comes back as `InputRequiredResult`. |
 | L5 | Using Roots, Sampling or Logging, deprecated in [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog.md). Legacy (2025 spec) | Official filesystem (Roots, kept for old clients) | Assert the server does not declare these capabilities on the 2026-07-28 wire. |
-| L6 | Testing only one spec era | Most community servers | Run conformance with `--requirements 2026-07-28` and with `--spec-version 2025-11-25`; both must pass or match the baseline. |
+| L6 | Testing on a different spec revision from the one the server ships (for Mintworks v0.1, anything other than 2026-07-28) | Most community servers, which test only the 2025 wire or not at all | Run conformance with `--requirements 2026-07-28`; it must pass or match the baseline. No 2025-11-25 run (Gate 1, [DECISIONS.md](../DECISIONS.md)). |
 
 ## Skills
 
