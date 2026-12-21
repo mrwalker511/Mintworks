@@ -1,0 +1,25 @@
+# Thin slice spec: repo-insights-guide Agent Skill.
+# Status: proposed for Gate 2 (Dec 23, 2026). Owner approval required.
+#
+# Format: "Spec format" in docs/specs/factory.md. Requirement numbers (K) refer to
+# docs/research/template-requirements.md. The skill outline is skills/repo-insights-guide/SKILL.md.
+# Location is provisional: where approved specs live is open question 1 in factory.md.
+
+kind: skill
+name: repo-insights-guide        # K1: equals the folder name
+description: >-
+  Use when someone asks what changed in a git repository, who made recent commits, how big a
+  change was, which files a commit touched, or where TODO, FIXME, XXX or HACK notes are. Keywords:
+  recent commits, commit history, what changed, diff, lines added, lines removed, TODOs, FIXMEs.
+license: Apache-2.0              # K4
+spec_version: "2026-07-28"
+pairs_with: repo-insights        # K6: names recent_commits, diff_stats and find_todos exactly
+scripts: []                      # none proposed for v0.1; see thin-slice.md
+
+# K7: at least one task that should trigger and one that should not. The full cases are in
+# evals/cases/repo-insights-guide/.
+evals:
+  - task: Catch me up on what has changed in this repo recently.
+    should_trigger: true
+  - task: Write a four line poem about winter.
+    should_trigger: false
