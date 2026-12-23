@@ -6,7 +6,7 @@ license: Apache-2.0
 
 # Repo insights guide
 
-Status: outline for Gate 2 (Dec 23, 2026). Wording and examples are finished after the thin slice is approved.
+Status: outline, approved at Gate 2 on 2026-12-22. Wording and examples are finished during the thin slice build.
 
 This skill pairs with the `repo-insights` MCP server. The server reads one local git repository that the operator chose when starting it. All three tools only read; none can change the repository.
 

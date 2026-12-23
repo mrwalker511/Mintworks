@@ -2,7 +2,7 @@
 
 Agent eval cases for check 4 in [PLAN.md](../../docs/PLAN.md): each case runs 3 times and passes when 2 of the 3 runs pass. Cases are scored by a model judge (decision of 2026-12-20). The runner that reads these files is harness v1 work in Claude Code's lane; this README states the format it must accept.
 
-Status: proposed for Gate 2 (Dec 23, 2026). Owner approval required.
+Status: approved by Matt at Gate 2 on 2026-12-22 ([DECISIONS.md](../../docs/DECISIONS.md)).
 
 ## Layout
 

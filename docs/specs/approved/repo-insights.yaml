@@ -1,11 +1,9 @@
 # Thin slice spec: repo-insights MCP server.
-# Status: proposed for Gate 2 (Dec 23, 2026). Owner approval required.
+# Status: approved by Matt at Gate 2 on 2026-12-22 (docs/DECISIONS.md).
 #
 # Format: "Spec format" in docs/specs/factory.md, plus an explicit `annotations` block per tool
-# (decision asked for in docs/specs/proposals/thin-slice.md). Requirement numbers (S, N) refer to
+# (Gate 2 decision of 2026-12-22; proposal in docs/specs/proposals/thin-slice.md). Requirement numbers (S, N) refer to
 # docs/research/template-requirements.md. Gate 1 decisions in docs/DECISIONS.md override them.
-#
-# Once approved, this file moves to docs/specs/approved/ (decision of 2026-12-21).
 
 kind: server
 name: repo-insights

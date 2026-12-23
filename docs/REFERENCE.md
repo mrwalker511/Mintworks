@@ -85,11 +85,11 @@ Validator rules:
 
 - `class: write` is rejected without an allow-list entry in the server's config, and is flagged for review.
 - `spec_version` must be `2026-07-28`.
-- Every tool sets `class` and `open_world`; the other hints follow from the mapping below.
+- Every tool sets `class` and `open_world` and writes out all four hints; a spec whose hints disagree with the mapping below fails.
 - At least one eval task per tool; for skills, one task that should trigger and one that should not.
 - Every input is bounded, and no input names a base folder or is named like a key, token, secret or password.
 
-Whether the validator derives hints from `class` or checks all four written out is a Gate 2 decision (DESIGN.md decision 4).
+Gate 2 settled this on 2026-12-22: all four hints are written out in each tool, and the validator checks them against `class` (DESIGN.md decision 4).
 
 ## Class to hints mapping
 

@@ -116,8 +116,8 @@ For check 8, open a new session that has not seen the build, give it the PR and 
 
 Until the validator and generator exist, a spec is a reviewed YAML file and the build is by hand:
 
-1. **Write the spec** on a `duet/<topic>` branch in `docs/specs/proposals/`, following the format in REFERENCE.md. See `repo-insights.yaml` for a complete example.
-2. **Open a PR and get approval.** The owner approves the spec before any code is written.
+1. **Write the spec** on a `duet/<topic>` branch in `docs/specs/proposals/`, following the format in REFERENCE.md. See `docs/specs/approved/repo-insights.yaml` for a complete example.
+2. **Open a PR and get approval.** The owner approves the spec before any code is written, and the approving PR moves it to `docs/specs/approved/`.
 3. **Build** on a `claude/<topic>` branch. Follow the server requirements (`S1` to `S24`, `N1` to `N4`) in [template-requirements.md](research/template-requirements.md) and the antipattern tests in [mcp-antipatterns.md](research/mcp-antipatterns.md).
 4. **Check** with `make check`, then `python -m harness all` against the new server.
 5. **Review** with the PR checklist (check 7) and a fresh-session review (check 8).
