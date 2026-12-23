@@ -127,4 +127,4 @@ All three were answered on 2026-12-21; [DECISIONS.md](DECISIONS.md) holds the re
 
 1. **Where do approved YAML specs live?** In `docs/specs/approved/<name>.yaml`. Proposals stay in `docs/specs/proposals/` until the PR that approves them moves them. Matt left this choice to Duet.
 2. **Is the judge model fixed or picked per run?** Fixed: one judge model, pinned to an exact version in the eval runner's config and separate from the model that built the output. The model playing the agent may vary per run. Changing the judge needs a dated DECISIONS.md entry and one re-run of the eval suites.
-3. **Which MCP clients does Matt use?** The FastMCP Python client only, over stdio and HTTP, as listed in server-template.md.
+3. **Which MCP clients does Matt use?** For the Dec 24 check, the official MCP Python SDK's own client (`mcp.Client`, the version pinned in `requirements-dev.txt`) only, over stdio and HTTP, as listed in server-template.md. This replaced the FastMCP client on 2026-12-22. The server and the client come from the same SDK, so the check shows the template works with that client, not with a separately built one.

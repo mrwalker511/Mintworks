@@ -78,7 +78,7 @@ Before any tool code is written for the thin slice, confirm that each client Mat
 
 | Client | Version | Transport | Connects | Lists tools | Calls tool | Date |
 | --- | --- | --- | --- | --- | --- | --- |
-| FastMCP client (Python) | record on Dec 24 | stdio, HTTP | | | | |
+| Official MCP Python SDK client (`mcp.Client`) | record on Dec 24 (pinned in requirements-dev.txt) | stdio, HTTP | | | | |
 
 ## Acceptance
 
