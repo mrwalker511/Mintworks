@@ -1,6 +1,6 @@
 # Mintworks design
 
-Status: draft for Gate 2 (Dec 23, 2026). Owner approval required.
+Status: approved by Matt at Gate 2 on 2026-12-22. His answers to the seven decisions are under "Gate 2 decisions" below and in [DECISIONS.md](DECISIONS.md).
 
 This document shows how an approved YAML spec becomes a tested MCP server or Agent Skill, which of the nine checks run at each step, what already exists, and the work left before the v0.1.0 tag. [PLAN.md](PLAN.md) is the source of truth for the goal, the nine checks and the dates; where this document differs, PLAN.md wins.
 
@@ -10,7 +10,7 @@ Requirement numbers (S1 to S24, N1 to N4, K1 to K7) refer to [template-requireme
 
 - One spec, one output. A YAML spec (server or skill) goes through seven stages: spec, validate, generate, build, check, review, accept. Each stage reads only the output of the stage before it, so any stage can run again alone.
 - The nine checks are spread over stages 5 to 7. Checks 1, 2, 3, 5 and 6 already run in `make check` and CI for the repo's own code. Check 4 (agent evals) needs a runner, which is harness v1 work.
-- The thin slice is the `repo-insights` server (three read-only git tools) and the `repo-insights-guide` skill. Its spec, skill outline and eval cases are proposed in separate pull requests.
+- The thin slice is the `repo-insights` server (three read-only git tools) and the `repo-insights-guide` skill. Its spec, skill outline and eval cases were approved at Gate 2.
 - The three questions that blocked parts of harness v1 were answered on 2026-12-21. They are listed at the end.
 
 ## Pipeline
@@ -67,7 +67,7 @@ Rules that hold across stages:
 
 ## Evals (check 4)
 
-The case format is proposed in `evals/cases/README.md` with the thin slice evals. In short:
+The case format is in `evals/cases/README.md` with the thin slice evals, approved at Gate 2. In short:
 
 - Cases live in `evals/cases/<suite>/cases.yaml`, with an optional `fixture.yaml` recipe for the repository each run starts from. Fixed authors and dates make commit ids and counts the same on every run.
 - Each case runs 3 times and passes when 2 runs pass (PLAN.md check 4, K7).
@@ -77,7 +77,7 @@ The case format is proposed in `evals/cases/README.md` with the thin slice evals
 
 ## Thin slice
 
-Proposed in `docs/specs/proposals/` with the outline `skills/repo-insights-guide/SKILL.md`:
+Approved at Gate 2 and kept in `docs/specs/approved/`, with the outline `skills/repo-insights-guide/SKILL.md`:
 
 | Tool | Answers | Hints (read, destructive, idempotent, open world) |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ All three are class `read` (N3). `openWorldHint` is false because nothing reache
 
 ## Roadmap to v0.1.0
 
-Dates are from PLAN.md. The work under each date is proposed and needs Matt's approval at Gate 2.
+Dates are from PLAN.md. Matt approved the work under each date at Gate 2 on 2026-12-22.
 
 | Date | Milestone | Work | Lane |
 | --- | --- | --- | --- |
@@ -104,20 +104,22 @@ Dates are from PLAN.md. The work under each date is proposed and needs Matt's ap
 
 ### Risks
 
-- **Harness v1 is the largest piece and has four days.** If it slips, the thin slice has less than four days before Jan 1. The smallest useful cut is the server template and eval runner; the validator and generator could be checked by hand for one spec.
+- **Harness v1 is the largest piece and has four days.** If it slips, the thin slice has less than four days before Jan 1. The fallback agreed at Gate 2: the server template and eval runner come first, and if time runs short the validator and generator are checked by hand for one spec.
 - **A client fails the Day 1 check.** The spec says stop and bring it to Matt; supporting 2025-11-25 would need a new decision.
 - **Eval noise.** 2 of 3 runs absorbs some, and runner checks (no model) carry the exact facts, but a weak judge can still pass a wrong answer. The fixed, pinned judge keeps scores comparable, and changing it needs a re-run (answered question 2).
 - **Conformance baseline drift.** The baseline fails a run when a baselined check starts passing, so it needs a small edit whenever the package or SDK pin moves.
 
-## Decisions for Gate 2
+## Gate 2 decisions
 
-1. Approve the pipeline and stage ownership above.
-2. Approve the harness v1 scope in the roadmap for Dec 24 to Dec 28.
-3. Approve the thin slice tools, inputs and outputs (`docs/specs/proposals/repo-insights.yaml`).
-4. Spec format: write all four hints out in each tool and have the validator check them against `class`, or keep `class` and `open_world` only and derive the rest (N1, N3).
-5. Approve the eval case format: runner checks plus judge rubrics, and a fixture recipe per suite.
-6. `recent_commits` returns author names without email addresses.
-7. The skill ships with no scripts in v0.1 (K5 then has nothing to test).
+Matt answered all seven on 2026-12-22; [DECISIONS.md](DECISIONS.md) holds the record.
+
+1. **Pipeline and stage ownership above:** approved.
+2. **Harness v1 scope in the roadmap for Dec 24 to Dec 28:** approved with the fallback named under Risks. The server template and eval runner come first; if time runs short, the validator and generator are checked by hand for one spec.
+3. **Thin slice tools, inputs and outputs** (`docs/specs/approved/repo-insights.yaml`): approved as written.
+4. **Spec format:** all four hints are written out in each tool, and the validator fails a spec whose hints disagree with `class` (N1, N3). factory.md and REFERENCE.md now say so.
+5. **Eval case format** (runner checks plus judge rubrics, and a fixture recipe per suite): approved.
+6. **`recent_commits` returns author names without email addresses:** approved.
+7. **The skill ships with no scripts in v0.1** (K5 then has nothing to test): approved.
 
 ## Answered questions
 

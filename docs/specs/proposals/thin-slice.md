@@ -1,6 +1,6 @@
 # Thin slice proposal: repo-insights
 
-Status: proposed for Gate 2 (Dec 23, 2026). Owner approval required.
+Status: approved by Matt at Gate 2 on 2026-12-22. The two specs now live in [docs/specs/approved/](../approved/); this page stays as the record of the proposal.
 
 Requirement numbers (S, N, K) refer to [template-requirements.md](../../research/template-requirements.md). Gate 1 decisions in [DECISIONS.md](../../DECISIONS.md) override them where they differ. The pipeline these specs enter is in [factory.md](../factory.md).
 
@@ -8,8 +8,8 @@ Requirement numbers (S, N, K) refer to [template-requirements.md](../../research
 
 | File | What it is |
 | --- | --- |
-| [repo-insights.yaml](repo-insights.yaml) | Server spec: three read-only tools, all four annotations set on each |
-| [repo-insights-guide.yaml](repo-insights-guide.yaml) | Skill spec: paired with the server, no scripts |
+| [repo-insights.yaml](../approved/repo-insights.yaml) | Server spec: three read-only tools, all four annotations set on each |
+| [repo-insights-guide.yaml](../approved/repo-insights-guide.yaml) | Skill spec: paired with the server, no scripts |
 | [skills/repo-insights-guide/SKILL.md](../../../skills/repo-insights-guide/SKILL.md) | Skill outline: frontmatter, which tool to call, rules |
 
 Eval cases for both are in a separate pull request under `evals/cases/repo-insights/` and `evals/cases/repo-insights-guide/`.
@@ -44,6 +44,8 @@ From the [server template spec](../server-template.md), against a fixture reposi
 - The harness checks in [harness/README.md](../../../harness/README.md): protocol, annotations, read-only with the fixture as the watched folder, and the official scenarios. The probes file needs one valid call per tool.
 
 ## Decisions this proposal asks for
+
+All answered by Matt at Gate 2 on 2026-12-22: 1, 3 and 4 approved, and for 2 all four hints are written out ([DECISIONS.md](../../DECISIONS.md)).
 
 1. **Approve the three tools and their inputs and outputs** as written in repo-insights.yaml.
 2. **Explicit annotations in the spec format.** factory.md has each tool set `class` and `open_world` and derive the other hints from N3. This proposal also writes all four hints out (N1), and the validator would fail a spec where they disagree with `class`. The alternative is to keep the format as it is and have the generator fill hints from `class`.

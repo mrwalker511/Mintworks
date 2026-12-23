@@ -1,6 +1,6 @@
 # Model-judged eval cases for the repo-insights server (check 4).
 # Format: evals/cases/README.md. Fixture facts: fixture.yaml, `facts` block.
-# Tools under test are proposed in the thin slice spec for Gate 2 (Dec 23, 2026).
+# Tools under test are in the thin slice spec approved at Gate 2 (docs/specs/approved/repo-insights.yaml).
 # Requirement numbers refer to docs/research/template-requirements.md.
 
 suite: repo-insights

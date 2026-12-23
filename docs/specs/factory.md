@@ -42,6 +42,11 @@ tools:                  # server only
     purpose: List recent commits on the current branch.
     class: read         # write needs a config allow-list entry (Gate 1, N3)
     open_world: false   # N1, N3
+    annotations:        # all four written out (Gate 2, N1)
+      readOnlyHint: true
+      destructiveHint: false
+      idempotentHint: true
+      openWorldHint: false
     inputs:
       limit: {type: integer, minimum: 1, maximum: 100, description: Number of commits.}
     output: {type: array}   # S10
@@ -54,7 +59,7 @@ evals:                  # check 4; K7 for skills
 Rules the validator enforces:
 - `class: write` is rejected unless the tool also has an allow-list entry in the server's config, and the run flags it for review (Gate 1, S15).
 - `spec_version` must be `2026-07-28` (Gate 1).
-- Every tool sets `class` and `open_world`; the other hints follow from N3.
+- Every tool sets `class` and `open_world` and writes out all four hints in `annotations`. A spec whose hints disagree with `class` and `open_world` under N3 fails (Gate 2 decision of 2026-12-22).
 - At least one eval task per tool, and for skills one task that should trigger and one that should not (K7).
 
 ## The nine checks

@@ -3,7 +3,7 @@
 ## Goal
 By Jan 4, 2027, ship v0.1.0 with one MCP server and one skill passing nine checks, plus a guide to run Mintworks without Duet.
 
-## Thin slice (proposed)
+## Thin slice (approved at Gate 2, 2026-12-22)
 - Server `repo-insights`: read-only git tools `recent_commits`, `diff_stats`, `find_todos`.
 - Skill `repo-insights-guide`.
 
