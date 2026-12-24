@@ -22,7 +22,7 @@ ADDITIVE_WRITE = ToolAnnotations(
 
 
 def build_server(variant: str, data_dir: Path) -> MCPServer:
-    server = MCPServer("harness-fixture")
+    server = MCPServer("harness-fixture", version="0.0.0")
 
     @server.tool(annotations=READ_ONLY)
     def add(a: int, b: int) -> int:
