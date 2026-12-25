@@ -3,7 +3,7 @@
 # Every check below is real. Nothing is stubbed. Checks that cannot run in `make check` are
 # listed in harness/README.md under "Not automatable here".
 # The coverage threshold lives only in pyproject.toml ([tool.coverage.report] fail_under).
-CODE_DIRS := harness ci $(if $(shell find src -name '*.py' 2>/dev/null),src)
+CODE_DIRS := harness ci templates/server/src $(if $(shell find src -name '*.py' 2>/dev/null),src)
 
 check: node test lint types bandit audit secrets
 	@echo "make check passed"

@@ -80,7 +80,7 @@ The official suite is written for a reference server with fixed tool names. Scen
 those tools (`tools-call-*`, `json-schema-2020-12`, `http-custom-header-server-validation`,
 resource and prompt content, `input-required-result-*`) cannot pass on an ordinary server, so
 they are not run. The six that apply to any server are in `conformance_scenarios`. Two checks
-inside `server-stateless` need the reference server's diagnostic tool and are baselined. Three
+inside `server-stateless` need the reference server's diagnostic tool and are baselined. Two
 SHOULD-level warnings count as failures once a per-check baseline exists and are baselined with
 reasons. The tool fails a run when a baselined check starts passing, so delete the entry then.
 
