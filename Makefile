@@ -1,4 +1,4 @@
-.PHONY: check node test lint types bandit audit secrets servers
+.PHONY: check node test lint types bandit audit secrets servers evals
 
 # Every check below is real. Nothing is stubbed. Checks that cannot run in `make check` are
 # listed in harness/README.md under "Not automatable here".
@@ -9,6 +9,10 @@ SERVERS := templates/server src/repo-insights
 
 check: node test lint types bandit audit secrets servers
 	@echo "make check passed"
+
+# Check 4. Not part of `check`: it calls a paid API. Usage: make evals SUITE=repo-insights
+evals:
+	python -m harness.evals $(SUITE)
 
 node:
 	python -m harness node

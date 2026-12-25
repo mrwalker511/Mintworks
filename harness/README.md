@@ -86,6 +86,38 @@ inside `server-stateless` need the reference server's diagnostic tool and are ba
 SHOULD-level warnings count as failures once a per-check baseline exists and are baselined with
 reasons. The tool fails a run when a baselined check starts passing, so delete the entry then.
 
+## Agent evals (check 4)
+
+```bash
+make evals SUITE=repo-insights
+```
+
+This runs every case in `evals/cases/<suite>/` as its `cases.yaml` says (3 runs, 2 must pass). Each
+run gets a freshly built fixture repository and its own server process. The agent is Claude with the
+server's tools, and for a skill suite a `load_skill` tool. Exact checks (`expect`) are done in code;
+the fixed judge model answers the rubric.
+
+**It calls the paid Claude API**, so it is not part of `make check`. Set `ANTHROPIC_API_KEY` in the
+environment, never in a file. To try one case first:
+
+```bash
+python -m harness.evals repo-insights --case recent-commits-last-three
+```
+
+| Result | Exit code | Meaning |
+| --- | --- | --- |
+| PASS | 0 | Enough runs passed |
+| FAIL | 1 | Too many runs gave a wrong answer or used the tools wrongly |
+| ERROR | 2 | Runs could not be scored (network, API, timeout, refusal, crashed server) and they could have changed the result. Run it again; it says nothing about the server |
+
+- Every run's tool calls, answer and judge reasons are saved in `evals/results/` (not committed). Read
+  them before you trust a surprising score.
+- `--agent-model` changes the model doing the task. The judge has no flag: it is pinned in
+  `[tool.mintworks.evals]` and changing it needs an entry in `docs/DECISIONS.md`.
+- No fallback model is used, and a reply from any model other than the one asked for is an ERROR.
+- A new suite needs an entry in `[tool.mintworks.evals.suites]` that says how to start its server.
+- `make check` tests the runner itself with scripted model replies, at no cost.
+
 ## Limits you should know
 
 - **Annotations are hints, not controls.** A server can lie. The read-only check only sees
@@ -101,7 +133,7 @@ These are in the nine checks but cannot be a real step in `make check`:
 
 | Check | Why | Who |
 | --- | --- | --- |
-| Agent evals (2 of 3 runs) | Needs Duet's cases in `evals/cases/` and a model judge | Later, once Gate 1 specs exist |
+| Agent evals (2 of 3 runs) | Calls a paid API; see Agent evals above | Whoever asks for the review |
 | Tool-permission review | Judgement, done with the PR template checklist | Owner and reviewer |
 | Independent AI review in a fresh session | A separate session by design | Owner starts it |
 | Click-through | Human | Owner |
