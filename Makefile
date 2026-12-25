@@ -1,11 +1,13 @@
-.PHONY: check node test lint types bandit audit secrets template
+.PHONY: check node test lint types bandit audit secrets servers
 
 # Every check below is real. Nothing is stubbed. Checks that cannot run in `make check` are
 # listed in harness/README.md under "Not automatable here".
 # The coverage threshold lives only in pyproject.toml ([tool.coverage.report] fail_under).
-CODE_DIRS := harness ci $(if $(shell find src -name '*.py' 2>/dev/null),src)
+CODE_DIRS := harness ci
+# Each is a complete project with its own lockfile, settings and `make check`.
+SERVERS := templates/server src/repo-insights
 
-check: node test lint types bandit audit secrets template
+check: node test lint types bandit audit secrets servers
 	@echo "make check passed"
 
 node:
@@ -30,9 +32,11 @@ secrets:
 	@command -v gitleaks >/dev/null || { echo "gitleaks is not installed. See harness/README.md"; exit 1; }
 	gitleaks detect --source . --no-banner
 
-# Run the server template's own checks on a copy outside the repo, from its lockfile. This proves
-# that a project made from the template passes with no edits and needs nothing from this repo.
-template:
+# Run each server's own checks on a copy outside the repo, from its lockfile. This proves that it
+# needs nothing from this repo, and that a project made from the template passes with no edits.
+servers: $(SERVERS:%=%/check)
+
+%/check:
 	@dir=$$(mktemp -d) && trap 'rm -rf "$$dir"' EXIT && \
-	git ls-files -coz --exclude-standard templates/server | tar --null -T - -cf - | tar -xf - -C "$$dir" && \
-	$(MAKE) --no-print-directory -C "$$dir/templates/server" check
+	git ls-files -coz --exclude-standard $* | tar --null -T - -cf - | tar -xf - -C "$$dir" && \
+	$(MAKE) --no-print-directory -C "$$dir/$*" check

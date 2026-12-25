@@ -35,8 +35,9 @@ one (`--start "python server.py --port {port}"`, the harness fills `{port}` and 
 | Official | `python -m harness official --url URL` | Runs the official `@modelcontextprotocol/conformance` `server` scenarios listed in `pyproject.toml`, one by one, at `--spec-version 2026-07-28` |
 | All | `python -m harness all --url URL --probes probes.json --watch DIR` | Everything above |
 
-Each unit of the repo's own check has a make target too: `make node test lint types bandit audit secrets template`.
-`make template` runs the server template's own checks on a copy outside the repo.
+Each unit of the repo's own check has a make target too: `make node test lint types bandit audit secrets servers`.
+`make servers` runs the own checks of `templates/server/` and each server in `src/` on a copy outside
+the repo.
 The test suite proves the harness against a throwaway fixture server (`tests/fixture_server.py`,
 built with the official `mcp` SDK, not a template) in a good, a missing-hints and a lying variant.
 

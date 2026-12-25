@@ -1,0 +1,5 @@
+{
+  "recent_commits": [{}, {"limit": 1, "ref": "main", "path": "src"}],
+  "diff_stats": [{}, {"base": "HEAD~2", "head": "main", "path": "src/app.py"}],
+  "find_todos": [{}, {"markers": ["TODO"], "path": "src", "limit": 1}]
+}

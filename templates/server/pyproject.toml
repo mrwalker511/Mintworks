@@ -10,7 +10,7 @@ dependencies = ["mcp==2.4.0"]
 [project.scripts]
 example-server = "example_server.__main__:main"
 
-# Same pins as requirements-dev.txt in the Mintworks repo; tests/test_template.py there compares them.
+# Same pins as requirements-dev.txt in the Mintworks repo; tests/test_servers.py there compares them.
 [dependency-groups]
 dev = [
   "bandit==1.9.4",

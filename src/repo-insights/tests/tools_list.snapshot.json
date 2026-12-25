@@ -1,0 +1,366 @@
+[
+  {
+    "name": "recent_commits",
+    "title": "Recent commits",
+    "description": "List the most recent commits reachable from a ref, newest first, optionally only those\n        that changed a given path.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "default": 10,
+          "description": "Number of commits to return, newest first.",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "ref": {
+          "default": "HEAD",
+          "description": "Branch, tag or commit to start from. Must not start with \"-\".",
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^-]",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "pattern": "^[^-]",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional file or folder, relative to the repository root. Only commits that changed it are listed."
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$defs": {
+        "Commit": {
+          "additionalProperties": false,
+          "properties": {
+            "sha": {
+              "description": "Full commit id.",
+              "type": "string"
+            },
+            "short_sha": {
+              "description": "Abbreviated commit id.",
+              "type": "string"
+            },
+            "author": {
+              "description": "Author name. Email addresses are not returned.",
+              "type": "string"
+            },
+            "date": {
+              "description": "Author date in UTC, ISO 8601.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "subject": {
+              "description": "First line of the message, cut at 200 characters.",
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha",
+            "short_sha",
+            "author",
+            "date",
+            "subject"
+          ],
+          "title": "Commit",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "commits": {
+          "items": {
+            "$ref": "#/$defs/Commit"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "truncated": {
+          "description": "True when more commits exist beyond the limit.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "commits",
+        "truncated"
+      ],
+      "title": "RecentCommits",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "diff_stats",
+    "title": "Diff statistics",
+    "description": "Count lines added and removed per file between two commits, with totals. Compares\n        commits only, not uncommitted changes. A renamed file counts as one\n        deleted and one added.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "default": "HEAD~1",
+          "description": "Older commit, branch or tag. Must not start with \"-\".",
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^-]",
+          "type": "string"
+        },
+        "head": {
+          "default": "HEAD",
+          "description": "Newer commit, branch or tag. Must not start with \"-\".",
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^-]",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "pattern": "^[^-]",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional file or folder, relative to the repository root, to limit the diff to."
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$defs": {
+        "FileStats": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "added": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "deleted": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "binary": {
+              "description": "True for binary files; added and deleted are 0.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "path",
+            "added",
+            "deleted",
+            "binary"
+          ],
+          "title": "FileStats",
+          "type": "object"
+        },
+        "Totals": {
+          "additionalProperties": false,
+          "properties": {
+            "files_changed": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "added": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "deleted": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "files_changed",
+            "added",
+            "deleted"
+          ],
+          "title": "Totals",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "description": "Full commit id that base resolved to.",
+          "type": "string"
+        },
+        "head": {
+          "description": "Full commit id that head resolved to.",
+          "type": "string"
+        },
+        "files": {
+          "items": {
+            "$ref": "#/$defs/FileStats"
+          },
+          "maxItems": 500,
+          "type": "array"
+        },
+        "totals": {
+          "$ref": "#/$defs/Totals"
+        },
+        "truncated": {
+          "description": "True when more than 500 files changed. Totals still count every file.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "base",
+        "head",
+        "files",
+        "totals",
+        "truncated"
+      ],
+      "title": "DiffStats",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "find_todos",
+    "title": "Find TODO notes",
+    "description": "Find TODO, FIXME, XXX and HACK notes in files tracked by git, with file and line number.\n        Untracked and ignored files are never searched.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "markers": {
+          "default": [
+            "TODO",
+            "FIXME",
+            "XXX",
+            "HACK"
+          ],
+          "description": "Which markers to look for. Matched as whole words.",
+          "items": {
+            "enum": [
+              "TODO",
+              "FIXME",
+              "XXX",
+              "HACK"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "path": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "pattern": "^[^-]",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional file or folder, relative to the repository root, to search in."
+        },
+        "limit": {
+          "default": 100,
+          "description": "Most matches to return.",
+          "maximum": 500,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$defs": {
+        "Match": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "line": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "marker": {
+              "enum": [
+                "TODO",
+                "FIXME",
+                "XXX",
+                "HACK"
+              ],
+              "type": "string"
+            },
+            "text": {
+              "description": "The line, trimmed and cut at 200 characters, credentials redacted.",
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          "required": [
+            "path",
+            "line",
+            "marker",
+            "text"
+          ],
+          "title": "Match",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "matches": {
+          "items": {
+            "$ref": "#/$defs/Match"
+          },
+          "maxItems": 500,
+          "type": "array"
+        },
+        "truncated": {
+          "description": "True when more matches exist beyond the limit.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "matches",
+        "truncated"
+      ],
+      "title": "Todos",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  }
+]

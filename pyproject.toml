@@ -7,10 +7,10 @@ license = { text = "Apache-2.0" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = [".", "src", "templates/server/src"]
+pythonpath = ["."]
 
 [tool.coverage.run]
-source = ["src", "harness", "ci"]
+source = ["harness", "ci"]
 
 [tool.coverage.report]
 fail_under = 80
@@ -18,7 +18,7 @@ fail_under = 80
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["src", ".", "tests", "templates/server/src"]
+src = [".", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "SIM"]
@@ -30,7 +30,6 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM"]
 python_version = "3.12"
 strict = true
 files = ["tests", "harness", "ci"]
-mypy_path = "templates/server/src"
 
 [tool.bandit]
 exclude_dirs = ["tests", ".venv"]
