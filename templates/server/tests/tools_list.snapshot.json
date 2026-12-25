@@ -1,0 +1,46 @@
+[
+  {
+    "name": "count_words",
+    "title": "Count words",
+    "description": "Count the words and characters in one text file under the root folder.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "Text file to count, relative to the root folder.",
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "properties": {
+        "words": {
+          "description": "Number of whitespace-separated words.",
+          "type": "integer"
+        },
+        "characters": {
+          "description": "Number of characters, including spaces and newlines.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "words",
+        "characters"
+      ],
+      "title": "WordCount",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  }
+]

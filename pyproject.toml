@@ -10,7 +10,7 @@ testpaths = ["tests"]
 pythonpath = [".", "src", "templates/server/src"]
 
 [tool.coverage.run]
-source = ["src", "harness", "ci", "templates/server/src"]
+source = ["src", "harness", "ci"]
 
 [tool.coverage.report]
 fail_under = 80
@@ -29,7 +29,7 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["tests", "harness", "ci", "templates/server/src"]
+files = ["tests", "harness", "ci"]
 mypy_path = "templates/server/src"
 
 [tool.bandit]

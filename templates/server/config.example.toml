@@ -1,0 +1,8 @@
+# Copy to config.toml and start the server with --config config.toml.
+
+# The only folder the server may read. No tool argument can change it.
+root = "/path/to/folder"
+
+# Tools that are not read-only and may still be registered, by name. Every entry must be named
+# in the pull request's tool-permission checklist and signed off by the owner.
+write_allow_list = []

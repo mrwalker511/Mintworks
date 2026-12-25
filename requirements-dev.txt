@@ -6,5 +6,7 @@ mypy==2.3.1
 bandit==1.9.4
 pip-audit==2.10.1
 pre-commit==4.7.0
+# Locks and runs templates/server/ and the servers made from it. See docs/DECISIONS.md.
+uv==0.14.0
 # Official MCP Python SDK. Used by templates/server/ and the throwaway fixture server in tests/.
 mcp==2.4.0
