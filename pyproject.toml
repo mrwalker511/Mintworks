@@ -7,10 +7,10 @@ license = { text = "Apache-2.0" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = [".", "src", "templates/server/src"]
+pythonpath = ["."]
 
 [tool.coverage.run]
-source = ["src", "harness", "ci"]
+source = ["harness", "ci"]
 
 [tool.coverage.report]
 fail_under = 80
@@ -18,7 +18,7 @@ fail_under = 80
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["src", ".", "tests", "templates/server/src"]
+src = [".", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "SIM"]
@@ -30,7 +30,6 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM"]
 python_version = "3.12"
 strict = true
 files = ["tests", "harness", "ci"]
-mypy_path = "templates/server/src"
 
 [tool.bandit]
 exclude_dirs = ["tests", ".venv"]
@@ -56,3 +55,24 @@ conformance_scenarios = [
   "sep-2164-resource-not-found",
 ]
 conformance_baseline = "harness/conformance-baseline.yml"
+
+# Agent evals (check 4). See harness/README.md.
+[tool.mintworks.evals]
+# The one fixed judge. Changing it needs a dated entry in docs/DECISIONS.md, and scores from
+# before and after the change cannot be compared.
+judge_model = "claude-opus-5-5"
+judge_effort = "high"
+# The model doing the task. It may vary per run: --agent-model.
+agent_model = "claude-opus-5-6"
+agent_effort = "medium"
+max_turns = 10
+run_timeout_s = 300
+concurrency = 4
+
+# How to start the server for each suite, from the repo root. {root} is the built fixture.
+[tool.mintworks.evals.suites.repo-insights]
+server = ["uv", "run", "--locked", "--project", "src/repo-insights", "repo-insights", "--root", "{root}"]
+
+[tool.mintworks.evals.suites.repo-insights-guide]
+server = ["uv", "run", "--locked", "--project", "src/repo-insights", "repo-insights", "--root", "{root}"]
+skill = "skills/repo-insights-guide"
