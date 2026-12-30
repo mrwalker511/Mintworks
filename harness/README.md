@@ -93,12 +93,46 @@ make evals SUITE=repo-insights
 ```
 
 This runs every case in `evals/cases/<suite>/` as its `cases.yaml` says (3 runs, 2 must pass). Each
-run gets a freshly built fixture repository and its own server process. The agent is Claude with the
+run gets a freshly built fixture repository and its own server process. The agent is a model with the
 server's tools, and for a skill suite a `load_skill` tool. Exact checks (`expect`) are done in code;
 the fixed judge model answers the rubric.
 
-**It calls the paid Claude API**, so it is not part of `make check`. Set `ANTHROPIC_API_KEY` in the
-environment, never in a file. To try one case first:
+**It can call a paid API** for the agent, so it is not part of `make check`.
+
+### Setup
+
+Each model has an entry in `[tool.mintworks.evals.models]` in `pyproject.toml` with its provider
+(`anthropic`, or `openai` for any OpenAI-compatible endpoint), its base URL and the name of the
+environment variable that holds its API key. Keys go in the environment, never in a file.
+
+1. **Agent: Gemini key.** Create a key in Google AI Studio, in the project that holds the credits, and
+   set it for the current shell:
+
+   ```bash
+   read -rs GEMINI_API_KEY && export GEMINI_API_KEY
+   ```
+
+   ```powershell
+   $env:GEMINI_API_KEY = [Net.NetworkCredential]::new("", (Read-Host -AsSecureString "Key")).Password
+   ```
+
+   To test a Claude model instead, set `ANTHROPIC_API_KEY` and pass `--agent-model claude-opus-5-6`.
+
+2. **Judge: llama-server.** Install llama.cpp (tested with build 13494) and download
+   `gemma-4-26B-A4B-it-UD-Q4_K_M.gguf` (17 GB) from `unsloth/gemma-4-26B-A4B-it-GGUF`. Serve it with its
+   **full path** and this **alias**:
+
+   ```bash
+   llama-server -m /full/path/to/gemma-4-26B-A4B-it-UD-Q4_K_M.gguf \
+     --alias gemma-4-26B-A4B-it-UD-Q4_K_M --host 127.0.0.1 --port 8080 -c 16384 -np 1
+   ```
+
+   Before anything is spent, the runner asks the server which file it has loaded, then checks that
+   file's name and SHA-256 against the pin in `pyproject.toml`. So run the evals on the same machine and
+   system as the server (not one in WSL and the other in Windows). A wrong file, a wrong alias or no
+   server is an ERROR.
+
+Then try one case first:
 
 ```bash
 python -m harness.evals repo-insights --case recent-commits-last-three
@@ -108,11 +142,12 @@ python -m harness.evals repo-insights --case recent-commits-last-three
 | --- | --- | --- |
 | PASS | 0 | Enough runs passed |
 | FAIL | 1 | Too many runs gave a wrong answer or used the tools wrongly |
-| ERROR | 2 | Runs could not be scored (network, API, timeout, refusal, crashed server) and they could have changed the result. Run it again; it says nothing about the server |
+| ERROR | 2 | Runs could not be scored (network, API, timeout, refusal, crashed server, wrong judge) and they could have changed the result. Run it again; it says nothing about the server |
 
 - Every run's tool calls, answer and judge reasons are saved in `evals/results/` (not committed). Read
   them before you trust a surprising score.
-- `--agent-model` changes the model doing the task. The judge has no flag: it is pinned in
+- `--agent-model` changes the model doing the task to another one listed in `pyproject.toml`. The judge
+  has no flag: it is pinned in
   `[tool.mintworks.evals]` and changing it needs an entry in `docs/DECISIONS.md`.
 - No fallback model is used, and a reply from any model other than the one asked for is an ERROR.
 - A new suite needs an entry in `[tool.mintworks.evals.suites]` that says how to start its server.
@@ -133,7 +168,7 @@ These are in the nine checks but cannot be a real step in `make check`:
 
 | Check | Why | Who |
 | --- | --- | --- |
-| Agent evals (2 of 3 runs) | Calls a paid API; see Agent evals above | Whoever asks for the review |
+| Agent evals (2 of 3 runs) | Calls a paid API and a local model; see Agent evals above | Whoever asks for the review |
 | Tool-permission review | Judgement, done with the PR template checklist | Owner and reviewer |
 | Independent AI review in a fresh session | A separate session by design | Owner starts it |
 | Click-through | Human | Owner |

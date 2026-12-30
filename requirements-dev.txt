@@ -10,7 +10,9 @@ pre-commit==4.7.0
 uv==0.14.0
 # Official MCP Python SDK. Used by templates/server/ and the throwaway fixture server in tests/.
 mcp==2.4.0
-# Eval runner (harness/evals): the Claude API and the case files. See docs/DECISIONS.md.
+# Eval runner (harness/evals): the Claude API, OpenAI-compatible APIs and the case files. See
+# docs/DECISIONS.md.
 anthropic==2.25.0
+openai==3.76.1
 PyYAML==6.0.5
 types-PyYAML==6.0.12.20261223

@@ -8,7 +8,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from anthropic import AsyncAnthropic
 from mcp import Client, StdioServerParameters
 
 from harness.config import REPO_ROOT, load_config
@@ -17,7 +16,7 @@ from harness.evals.cases import Case, Suite
 from harness.evals.config import EvalConfig, SuiteTarget
 from harness.evals.fixture import Recipe, build_fixture
 from harness.evals.judge import Judge
-from harness.evals.model import Usage
+from harness.evals.model import Provider, Usage
 from harness.evals.skill import Skill, read_skill
 from harness.evals.transcript import Transcript, check_expect
 from harness.results import CheckResult
@@ -46,7 +45,8 @@ class RunRecord:
 
 @dataclass
 class SuiteRunner:
-    claude: AsyncAnthropic
+    agent: Provider
+    judge: Provider
     config: EvalConfig
     suite: Suite
     recipe: Recipe | None
@@ -61,13 +61,19 @@ class SuiteRunner:
         self.spec_version = load_config().spec_version
 
     async def run_all(self, cases: list[Case]) -> list[RunRecord]:
+        numbers = range(1, self.suite.runs + 1)
+        try:
+            await self.judge.check_ready()
+            await self.agent.check_ready()
+        except Exception as exc:
+            error = describe(exc)
+            return [RunRecord(case.id, n, error=error) for case in cases for n in numbers]
         slots = asyncio.Semaphore(self.config.concurrency)
 
         async def limited(case: Case, number: int) -> RunRecord:
             async with slots:
                 return await self.run_once(case, number)
 
-        numbers = range(1, self.suite.runs + 1)
         return await asyncio.gather(*(limited(case, n) for case in cases for n in numbers))
 
     async def run_once(self, case: Case, number: int) -> RunRecord:
@@ -84,9 +90,11 @@ class SuiteRunner:
         with tempfile.TemporaryDirectory(prefix="mintworks-eval-") as parent:
             root = self._make_root(Path(parent))
             async with Client(self._server(root), mode=self.spec_version) as server:
-                agent = Agent(self.claude, server, self.config, self.skill, record.agent_usage)
+                agent = Agent(
+                    self.agent, server, self.config.max_turns, self.skill, record.agent_usage
+                )
                 record.transcript = await agent.run(case.task)
-        judge = Judge(self.claude, self.config, record.judge_usage)
+        judge = Judge(self.judge, record.judge_usage)
         verdicts = await judge.score(case, record.transcript)
         record.checks = check_expect(case.expect, record.transcript) + verdicts
 

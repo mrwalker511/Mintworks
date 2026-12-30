@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from anthropic.types import ToolParam
+from mcp.types import Tool
 
 from harness.evals.transcript import LOAD_SKILL, ToolCall
 
@@ -27,11 +27,11 @@ class Skill:
         )
 
     @property
-    def tool(self) -> ToolParam:
-        return {
-            "name": LOAD_SKILL,
-            "description": "Load a skill's instructions, or one of the files they refer to.",
-            "input_schema": {
+    def tool(self) -> Tool:
+        return Tool(
+            name=LOAD_SKILL,
+            description="Load a skill's instructions, or one of the files they refer to.",
+            input_schema={
                 "type": "object",
                 "properties": {
                     "skill": {"type": "string", "enum": [self.name]},
@@ -40,7 +40,7 @@ class Skill:
                 "required": ["skill"],
                 "additionalProperties": False,
             },
-        }
+        )
 
     def load(self, arguments: dict[str, Any]) -> ToolCall:
         root = self.folder.resolve()

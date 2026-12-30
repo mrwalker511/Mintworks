@@ -60,14 +60,38 @@ conformance_baseline = "harness/conformance-baseline.yml"
 [tool.mintworks.evals]
 # The one fixed judge. Changing it needs a dated entry in docs/DECISIONS.md, and scores from
 # before and after the change cannot be compared.
-judge_model = "claude-opus-5-5"
+judge_model = "gemma-4-26B-A4B-it-UD-Q4_K_M"
 judge_effort = "high"
-# The model doing the task. It may vary per run: --agent-model.
-agent_model = "claude-opus-5-6"
+# The model doing the task. It may vary per run: --agent-model, any model listed below.
+agent_model = "gemini-3.8-flash"
 agent_effort = "medium"
 max_turns = 10
-run_timeout_s = 300
+# Includes waiting for the judge: a local server takes one request at a time.
+run_timeout_s = 600
 concurrency = 4
+
+# Where each model runs. provider: "anthropic" is the Claude API, "openai" is any OpenAI-compatible
+# chat-completions endpoint. api_key_env names an environment variable. Never put a key here.
+[tool.mintworks.evals.models."gemini-3.8-flash"]
+provider = "openai"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai/"
+api_key_env = "GEMINI_API_KEY"
+
+[tool.mintworks.evals.models."claude-opus-5-6"]
+provider = "anthropic"
+base_url = "https://api.anthropic.com"
+api_key_env = "ANTHROPIC_API_KEY"
+
+# unsloth/gemma-4-26B-A4B-it-GGUF on a local llama-server. The name is the server's --alias.
+[tool.mintworks.evals.models."gemma-4-26B-A4B-it-UD-Q4_K_M"]
+provider = "openai"
+base_url = "http://127.0.0.1:8080/v1/"
+
+# Before scoring, the runner checks that the server has loaded this exact file.
+[tool.mintworks.evals.models."gemma-4-26B-A4B-it-UD-Q4_K_M".gguf]
+file = "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf"
+quantization = "UD-Q4_K_M"
+sha256 = "f2c28b3dc4776931ac6f879e11f203dec637ea0f14267a86ec8f6165f63f293f"
 
 # How to start the server for each suite, from the repo root. {root} is the built fixture.
 [tool.mintworks.evals.suites.repo-insights]

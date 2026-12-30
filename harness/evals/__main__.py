@@ -1,4 +1,4 @@
-"""Command line entry: python -m harness.evals SUITE. Calls a paid API. See harness/README.md."""
+"""Command line entry: python -m harness.evals SUITE. May call a paid API. See harness/README.md."""
 
 from __future__ import annotations
 
@@ -9,11 +9,10 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
-from anthropic import AsyncAnthropic
-
 from harness.config import REPO_ROOT
 from harness.evals.cases import Case, Suite, load_suite
 from harness.evals.config import EvalConfig, load_eval_config
+from harness.evals.connect import connect
 from harness.evals.fixture import load_recipe
 from harness.evals.report import exit_code, format_report, group, save
 from harness.evals.runner import RunRecord, SuiteRunner
@@ -26,7 +25,12 @@ def build_parser(config: EvalConfig) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m harness.evals", description=__doc__)
     parser.add_argument("suite", choices=sorted(config.suites))
     parser.add_argument("--case", action="append", help="run only this case; can be repeated")
-    parser.add_argument("--agent-model", default=config.agent_model, help="default: %(default)s")
+    parser.add_argument(
+        "--agent-model",
+        choices=sorted(config.models),
+        default=config.agent_model,
+        help="default: %(default)s",
+    )
     parser.add_argument("--out", type=Path, help="folder for transcripts; must not exist yet")
     return parser
 
@@ -42,8 +46,11 @@ async def play(
     folder: Path, suite: Suite, cases: list[Case], config: EvalConfig
 ) -> list[RunRecord]:
     recipe = load_recipe(folder / suite.fixture) if suite.fixture else None
-    async with AsyncAnthropic() as claude:
-        return await SuiteRunner(claude, config, suite, recipe).run_all(cases)
+    async with (
+        connect(config, config.agent_model, config.agent_effort) as agent,
+        connect(config, config.judge_model, config.judge_effort) as judge,
+    ):
+        return await SuiteRunner(agent, judge, config, suite, recipe).run_all(cases)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
