@@ -78,7 +78,17 @@ Before any tool code is written for the thin slice, confirm that each client Mat
 
 | Client | Version | Transport | Connects | Lists tools | Calls tool | Date |
 | --- | --- | --- | --- | --- | --- | --- |
-| Official MCP Python SDK client (`mcp.Client`) | record on Dec 24 (pinned in requirements-dev.txt) | stdio, HTTP | | | | |
+| Official MCP Python SDK client (`mcp.Client`) | 2.4.0 | stdio | yes | yes | yes | 2026-12-24 |
+| Official MCP Python SDK client (`mcp.Client`) | 2.4.0 | HTTP | yes | yes | yes | 2026-12-24 |
+| Official MCP Python SDK client (`mcp.Client`), `mode="legacy"` | 2.4.0 | stdio | no, as expected (E1) | not reached | not reached | 2026-12-24 |
+| Official MCP Python SDK client (`mcp.Client`), `mode="legacy"` | 2.4.0 | HTTP | no, as expected (E1) | not reached | not reached | 2026-12-24 |
+| Claude Code | 2.1.358 | stdio | yes (`claude mcp list` shows Connected) | pending, Matt checks by hand | pending, Matt checks by hand | 2026-12-24 |
+
+Results from PR #23, run on the template's example server before any thin slice tool code. The legacy rows check that the older handshake is refused, so their "no" is the intended result. E1, the same on both transports:
+
+```
+MCPError code=-32022 message='This server supports MCP 2026-07-28 only' data={'supported': ['2026-07-28'], 'requested': '2025-11-25'}
+```
 
 ## Acceptance
 

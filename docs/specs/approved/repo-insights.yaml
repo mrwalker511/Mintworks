@@ -88,8 +88,8 @@ tools:
               sha: {type: string, description: Full commit id.}
               short_sha: {type: string, description: Abbreviated commit id.}
               author: {type: string, description: Author name. Email addresses are not returned.}
-              date: {type: string, format: date-time, description: Author date in UTC, ISO 8601.}
-              subject: {type: string, maxLength: 200, description: First line of the message, cut at 200 characters.}
+              date: {type: string, format: date-time, description: "Author date in UTC, ISO 8601."}
+              subject: {type: string, maxLength: 200, description: "First line of the message, cut at 200 characters."}
         truncated: {type: boolean, description: True when more commits exist beyond the limit.}
     errors:
       - Unknown ref.
@@ -217,7 +217,7 @@ tools:
               path: {type: string}
               line: {type: integer, minimum: 1}
               marker: {type: string, enum: [TODO, FIXME, XXX, HACK]}
-              text: {type: string, maxLength: 200, description: The line, trimmed and cut at 200 characters, credentials redacted.}
+              text: {type: string, maxLength: 200, description: "The line, trimmed and cut at 200 characters, credentials redacted."}
         truncated: {type: boolean, description: True when more matches exist beyond the limit.}
     errors:
       - Path outside the repository root.
