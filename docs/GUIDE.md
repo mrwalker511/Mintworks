@@ -169,7 +169,7 @@ The `description` is what makes an agent load the skill, so write it as "Use whe
 
 ## 9. Writing eval cases
 
-Evals are check 4. Cases live in `evals/cases/<suite>/cases.yaml`, with an optional `fixture.yaml` that builds the git repository each run starts from. Each case runs 3 times and passes with 2 of 3. A run is scored by exact runner checks (which tools were called, with which arguments, whether the skill loaded) and by a model judge answering yes or no rubric questions. The full format, with examples, is in [evals/cases/README.md](../evals/cases/README.md). The runner is planned for harness v1; until then the files are the contract it must accept.
+Evals are check 4. Cases live in `evals/cases/<suite>/cases.yaml`, with an optional `fixture.yaml` that builds the git repository each run starts from. Each case runs 3 times and passes with 2 of 3. A run is scored by exact runner checks (which tools were called, with which arguments, whether the skill loaded) and by a model judge answering yes or no rubric questions. The full format, with examples, is in [evals/cases/README.md](../evals/cases/README.md). The runner is built (`make evals SUITE=<suite>`, harness/README.md). Per the decisions of 2026-12-30 it is becoming model-agnostic: the agent can run on the Claude API or any OpenAI-compatible endpoint such as Gemini, and the fixed judge is a local Gemma 4 model served by llama.cpp.
 
 Tips: put the exact expected values in the rubric, add one question that catches invented data, and never name a model in a case file.
 
